@@ -15,22 +15,25 @@
 
     <header class="navbar">
         <div class="logo">PIGPIS</div>
-        <nav class="nav">
-            <a href="#inicio">Inicio</a>
-            <a href="#caracteristicas">Características</a>
-            <a href="#misionvision">Misión y Visión</a>
-            <a href="#pasantias">Pasantías</a>
-            <a href="#evaluacion">Evaluar CV</a>
-            <a href="#mensajes">Mensajes</a>
-        </nav>
-        <div class="auth">
-            <div id="authOut">
-                <button class="btn btn-ghost" id="btnLogin">Iniciar sesión</button>
-                <button class="btn btn-primary" id="btnRegistro">Registrarme</button>
-            </div>
-            <div id="authIn" class="hidden">
-                <span id="saludo"></span>
-                <button class="btn btn-ghost" id="btnLogout">Cerrar sesión</button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">☰</button>
+        <div class="menu" id="menu">
+            <nav class="nav">
+                <a href="#inicio">Inicio</a>
+                <a href="#caracteristicas">Características</a>
+                <a href="#misionvision">Misión y Visión</a>
+                <a href="#pasantias">Pasantías</a>
+                <a href="#evaluacion">Evaluar CV</a>
+                <a href="#mensajes">Mensajes</a>
+            </nav>
+            <div class="auth">
+                <div id="authOut">
+                    <button class="btn btn-ghost" id="btnLogin">Iniciar sesión</button>
+                    <button class="btn btn-primary" id="btnRegistro">Registrarme</button>
+                </div>
+                <div id="authIn" class="hidden">
+                    <span id="saludo"></span>
+                    <button class="btn btn-ghost" id="btnLogout">Cerrar sesión</button>
+                </div>
             </div>
         </div>
     </header>
