@@ -10,7 +10,8 @@
   --apricot: #f0c9a4;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+section[id] { scroll-margin-top: 72px; }
 body { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
 h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; margin: 0 0 10px; line-height: 1.2; }
 p { margin: 0 0 14px; }
@@ -44,8 +45,8 @@ p { margin: 0 0 14px; }
 .section > .wrap { max-width: 1050px; margin: 0 auto; }
 .section.alt { background: var(--surface); }
 .section h2 { font-size: 1.9rem; margin-bottom: 24px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
-.feature, .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 22px; }
+.feature, .card { overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
 .alt .feature { background: var(--bg); }
 .feature h3, .card h3 { font-size: 1.15rem; color: var(--wine-dark); }
 .feature p, .card p { color: var(--muted); }
@@ -64,7 +65,7 @@ p { margin: 0 0 14px; }
 .empty { color: var(--muted); }
 
 /* Formularios y diálogos */
-dialog { border: none; border-radius: 14px; padding: 0; width: min(440px, 92vw); color: var(--ink); background: var(--surface); box-shadow: 0 20px 50px rgba(58, 46, 42, .25); }
+dialog { max-height: 92dvh; overflow-y: auto; border: none; border-radius: 14px; padding: 0; width: min(440px, 92vw); color: var(--ink); background: var(--surface); box-shadow: 0 20px 50px rgba(58, 46, 42, .25); }
 dialog::backdrop { background: rgba(58, 46, 42, .45); }
 .dialog-body { padding: 28px; }
 .dialog-body h2 { font-size: 1.5rem; }
@@ -82,7 +83,7 @@ dialog::backdrop { background: rgba(58, 46, 42, .45); }
 
 /* Evaluación de CV */
 .sub { color: var(--muted); }
-.cv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; align-items: start; }
+.cv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px; align-items: start; }
 .cv-result { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
 .score { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
 .score strong { font-family: 'Fraunces', serif; font-size: 3rem; color: var(--wine); line-height: 1; }
@@ -106,7 +107,7 @@ dialog::backdrop { background: rgba(58, 46, 42, .45); }
 .chatbot-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; }
 .chatbot-button { background: var(--wine); color: #fff; font-size: 26px; border-radius: 50%; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(58, 46, 42, .3); border: none; }
 .chatbot-button:hover { background: var(--wine-dark); }
-.chatbot-box { width: 330px; height: 430px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 30px rgba(58, 46, 42, .2); overflow: hidden; display: flex; flex-direction: column; margin-bottom: 10px; }
+.chatbot-box { width: min(330px, calc(100vw - 28px)); height: min(430px, 70dvh); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 30px rgba(58, 46, 42, .2); overflow: hidden; display: flex; flex-direction: column; margin-bottom: 10px; }
 .chatbot-header { background: var(--wine); color: #fff; font-weight: 500; padding: 14px; position: relative; }
 .close-chatbot { position: absolute; right: 10px; top: 8px; border: none; background: transparent; color: #fff; font-size: 22px; cursor: pointer; }
 .chatbot-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
@@ -117,8 +118,60 @@ dialog::backdrop { background: rgba(58, 46, 42, .45); }
 .chatbot-input input { flex: 1; border: none; padding: 12px; font: inherit; font-size: 14px; outline: none; background: var(--surface); }
 .chatbot-input button { background: var(--wine); border: none; color: #fff; width: 50px; cursor: pointer; }
 
-@media (max-width: 700px) {
-  .navbar, .hero, .section { padding-left: 20px; padding-right: 20px; }
-  .hero { padding-top: 60px; padding-bottom: 60px; }
-}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ===== Menú y adaptación a pantallas ===== */
+.menu { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex: 1; }
+.menu-toggle { display: none; background: transparent; border: 1px solid var(--line); color: var(--wine); font-size: 1.4rem; width: 44px; height: 44px; border-radius: 8px; cursor: pointer; }
+#authOut, #authIn { display: flex; align-items: center; gap: 10px; }
+.btn, .nav a { min-height: 40px; }
+.nav a { display: inline-flex; align-items: center; }
+.form-group input, .form-group textarea, .form-group select, .chatbot-input input { font-size: 16px; }
+
+/* Pantallas muy grandes */
+@media (min-width: 1400px) {
+  .section { padding-top: 90px; padding-bottom: 90px; }
+  .section > .wrap { max-width: 1200px; }
+}
+
+/* Laptops pequeñas y tablets en horizontal */
+@media (max-width: 1024px) {
+  .navbar { padding: 12px 24px; }
+  .section { padding: 56px 24px; }
+  .hero { padding: 80px 24px; }
+  .nav a { padding: 6px 8px; font-size: .92rem; }
+}
+
+/* Tablets en vertical y teléfonos: menú plegable */
+@media (max-width: 860px) {
+  .navbar { flex-wrap: wrap; gap: 0; }
+  .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+  .menu { display: none; width: 100%; flex: none; flex-direction: column; align-items: stretch; gap: 14px; padding: 14px 0 6px; }
+  .menu.open { display: flex; }
+  .nav { flex-direction: column; gap: 2px; }
+  .nav a { padding: 10px 12px; }
+  .auth { border-top: 1px solid var(--line); padding-top: 14px; }
+  #authOut, #authIn { flex-direction: column; align-items: stretch; text-align: center; }
+  .toolbar .btn { width: 100%; }
+}
+
+/* Teléfonos */
+@media (max-width: 600px) {
+  .navbar { padding: 10px 16px; }
+  .section { padding: 44px 16px; }
+  .hero { padding: 56px 16px; }
+  .hero p { font-size: 1rem; }
+  .hero .btn { width: 100%; }
+  .section h2 { font-size: 1.5rem; }
+  .dialog-body { padding: 20px; }
+  .actions { flex-direction: column-reverse; }
+  .cv-result { padding: 18px; }
+  .score strong { font-size: 2.4rem; }
+  .chatbot-container { right: 14px; bottom: 14px; }
+  .toast { width: calc(100% - 32px); text-align: center; }
+}
+
+@media (max-width: 360px) {
+  .logo { font-size: 1.2rem; }
+  .feature, .card { padding: 18px; }
+}

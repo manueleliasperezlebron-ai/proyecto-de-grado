@@ -13,9 +13,20 @@ const VACANTES_INICIALES = [
 ];
 if (!localStorage.getItem(K.jobs)) write(K.jobs, VACANTES_INICIALES);
 
+// ===== Menú móvil =====
+const menu = $("menu"), toggle = $("menuToggle");
+const cerrarMenu = () => { menu.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); toggle.textContent = "☰"; };
+toggle.addEventListener("click", () => {
+  const abierto = menu.classList.toggle("open");
+  toggle.setAttribute("aria-expanded", abierto);
+  toggle.textContent = abierto ? "✕" : "☰";
+});
+menu.querySelectorAll("a").forEach(a => a.addEventListener("click", cerrarMenu));
+window.addEventListener("resize", () => { if (window.innerWidth > 860) cerrarMenu(); });
+
 // ===== Diálogos =====
 const dlg = { registro: $("dlgRegistro"), login: $("dlgLogin"), vacante: $("dlgVacante") };
-const abrir = n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); dlg[n].showModal(); };
+const abrir = n => { cerrarMenu(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); dlg[n].showModal(); };
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("[data-to]").forEach(b => b.addEventListener("click", () => abrir(b.dataset.to)));
 ["btnLogin", "btnLogin2", "btnLogin3"].forEach(id => $(id).addEventListener("click", () => abrir("login")));
