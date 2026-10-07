@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIGPIS | Gestión Inteligente de Pasantías en Ingeniería en Sistemas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">PIGPIS</div>
+        <nav class="nav">
+            <a href="#inicio">Inicio</a>
+            <a href="#caracteristicas">Características</a>
+            <a href="#misionvision">Misión y Visión</a>
+            <a href="#pasantias">Pasantías</a>
+            <a href="#evaluacion">Evaluar CV</a>
+            <a href="#mensajes">Mensajes</a>
+        </nav>
+        <div class="auth">
+            <div id="authOut">
+                <button class="btn btn-ghost" id="btnLogin">Iniciar sesión</button>
+                <button class="btn btn-primary" id="btnRegistro">Registrarme</button>
+            </div>
+            <div id="authIn" class="hidden">
+                <span id="saludo"></span>
+                <button class="btn btn-ghost" id="btnLogout">Cerrar sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="inicio" class="hero">
+        <div class="hero-content">
+            <h1>Encuentra tu pasantía en Ingeniería en Sistemas</h1>
+            <p>Registro, asignación y seguimiento de pasantías para los estudiantes de Ingeniería en Sistemas de la universidad, con apoyo de inteligencia artificial.</p>
+            <button class="btn btn-primary" id="btnHero">Crear mi cuenta</button>
+        </div>
+    </section>
+
+    <section id="caracteristicas" class="section">
+        <div class="wrap">
+            <h2>¿Por qué usar PIGPIS?</h2>
+            <div class="grid">
+                <div class="feature">
+                    <h3>Recomendaciones con IA</h3>
+                    <p>Vacantes sugeridas según tu perfil académico y tus habilidades en programación, redes o datos.</p>
+                </div>
+                <div class="feature">
+                    <h3>Seguimiento claro</h3>
+                    <p>Consulta tu progreso y recibe retroalimentación de tus supervisores.</p>
+                </div>
+                <div class="feature">
+                    <h3>Vacantes publicadas por empresas</h3>
+                    <p>Las empresas de tecnología registran y publican oportunidades en minutos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="misionvision" class="section alt">
+        <div class="wrap">
+            <h2>Misión, Visión y Objetivos</h2>
+            <div class="grid">
+                <div class="feature">
+                    <h3>Visión</h3>
+                    <p>Ser un referente académico-tecnológico en sistemas inteligentes para la gestión de pasantías universitarias, con una experiencia eficiente, personalizada y conectada entre estudiantes y empresas.</p>
+                </div>
+                <div class="feature">
+                    <h3>Misión</h3>
+                    <p>Desarrollar un sistema basado en inteligencia artificial que optimice y personalice la gestión de pasantías de los estudiantes de Ingeniería en Sistemas en la universidad, facilitando la asignación de vacantes y el seguimiento académico-laboral.</p>
+                </div>
+                <div class="feature">
+                    <h3>Objetivos</h3>
+                    <ul>
+                        <li>EO1: Contar con una gestión organizada del proceso.</li>
+                        <li>EO2: Permitir a los estudiantes gestionar sus pasantías más rápido.</li>
+                        <li>EO3: Conectar al estudiante con oportunidades actualizadas de Ingeniería en Sistemas.</li>
+                        <li>EO4: Integrar IA para facilitar consultas relacionadas.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pasantias" class="section">
+        <div class="wrap">
+            <div class="toolbar">
+                <h2>Oportunidades de pasantía</h2>
+                <button class="btn btn-primary hidden" id="btnNuevaVacante">Publicar vacante</button>
+            </div>
+            <div id="bloqueo" class="locked">
+                <h3>Inicia sesión para ver las vacantes</h3>
+                <p>Las oportunidades están disponibles para usuarios registrados.</p>
+                <button class="btn btn-primary" id="btnLogin2">Iniciar sesión</button>
+            </div>
+            <div id="vacantes" class="grid hidden"></div>
+        </div>
+    </section>
+
+    <section id="evaluacion" class="section alt">
+        <div class="wrap">
+            <h2>Evaluación de CV</h2>
+            <div id="cvBloqueo" class="locked">
+                <h3>Inicia sesión para evaluar tu CV</h3>
+                <p>Recibe una puntuación y recomendaciones para mejorar tu currículum.</p>
+                <button class="btn btn-primary" id="btnLogin3">Iniciar sesión</button>
+            </div>
+            <div id="cvPanel" class="hidden">
+                <p class="sub">Pega el texto de tu CV o carga un archivo .txt. El análisis se hace en tu navegador y no se envía a ningún servidor.</p>
+                <div class="cv-grid">
+                    <form id="formCV">
+                        <div class="form-group">
+                            <label for="cvArchivo">Cargar archivo (.txt o .md)</label>
+                            <input id="cvArchivo" type="file" accept=".txt,.md,text/plain">
+                        </div>
+                        <div class="form-group">
+                            <label for="cvTexto">Texto del CV</label>
+                            <textarea id="cvTexto" rows="12" placeholder="Pega aquí tu currículum" required></textarea>
+                        </div>
+                        <button class="btn btn-primary" style="width:100%;">Evaluar CV</button>
+                    </form>
+                    <div id="cvResultado" class="cv-result hidden" aria-live="polite"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="mensajes" class="section alt">
+        <div class="wrap" style="max-width:520px;">
+            <h2>Mensajes y consultas</h2>
+            <p>Escribe tu pregunta y el asistente te responderá.</p>
+            <form id="formMensaje">
+                <div class="form-group">
+                    <label for="mensaje">Tu mensaje</label>
+                    <textarea id="mensaje" rows="4" placeholder="Escribe tu pregunta aquí" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Enviar mensaje</button>
+            </form>
+            <div id="respuestaIA"></div>
+        </div>
+    </section>
+
+    <!-- Diálogo: registro -->
+    <dialog id="dlgRegistro">
+        <div class="dialog-body">
+            <h2>Crear cuenta</h2>
+            <p class="sub">Completa tus datos para acceder a PIGPIS.</p>
+            <form id="formRegistro">
+                <div class="form-group"><label for="r-nombre">Nombre completo</label><input id="r-nombre" required></div>
+                <div class="form-group"><label for="r-correo">Correo electrónico</label><input id="r-correo" type="email" required></div>
+                <div class="form-group"><label for="r-usuario">Usuario</label><input id="r-usuario" required></div>
+                <div class="form-group"><label for="r-pass">Contraseña</label><input id="r-pass" type="password" minlength="6" required></div>
+                <div class="form-group"><label for="r-tel">Teléfono</label><input id="r-tel" type="tel" placeholder="+1 809 000 0000" required></div>
+                <p class="error" id="r-error"></p>
+                <div class="actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary">Crear cuenta</button></div>
+            </form>
+            <p class="switch">¿Ya tienes cuenta? <button type="button" data-to="login">Inicia sesión</button></p>
+        </div>
+    </dialog>
+
+    <!-- Diálogo: login -->
+    <dialog id="dlgLogin">
+        <div class="dialog-body">
+            <h2>Iniciar sesión</h2>
+            <p class="sub">Entra con tu usuario o correo.</p>
+            <form id="formLogin">
+                <div class="form-group"><label for="l-usuario">Usuario o correo</label><input id="l-usuario" required></div>
+                <div class="form-group"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" required></div>
+                <p class="error" id="l-error"></p>
+                <div class="actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary">Entrar</button></div>
+            </form>
+            <p class="switch">¿Aún no tienes cuenta? <button type="button" data-to="registro">Regístrate</button></p>
+        </div>
+    </dialog>
+
+    <!-- Diálogo: nueva vacante -->
+    <dialog id="dlgVacante">
+        <div class="dialog-body">
+            <h2>Publicar vacante</h2>
+            <p class="sub">Describe la pasantía de Ingeniería en Sistemas.</p>
+            <form id="formVacante">
+                <div class="form-group"><label for="v-titulo">Puesto</label><input id="v-titulo" placeholder="Ej: Desarrollador Backend Junior" required></div>
+                <div class="form-group"><label for="v-empresa">Empresa</label><input id="v-empresa" required></div>
+                <div class="form-group"><label for="v-ubicacion">Ubicación</label><input id="v-ubicacion" placeholder="Ej: Santo Domingo Este" required></div>
+                <div class="form-group"><label for="v-modalidad">Modalidad</label>
+                    <select id="v-modalidad"><option>Presencial</option><option>Híbrida</option><option>Remota</option></select></div>
+                <div class="form-group"><label for="v-duracion">Duración (meses)</label><input id="v-duracion" type="number" min="1" max="12" value="3" required></div>
+                <div class="form-group"><label for="v-req">Requisitos (separados por coma)</label><input id="v-req" placeholder="Java, SQL, Git" required></div>
+                <div class="actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary">Publicar</button></div>
+            </form>
+        </div>
+    </dialog>
+
+    <div class="chatbot-container">
+        <div id="chatbot-box" class="chatbot-box hidden">
+            <div class="chatbot-header">Asistente PIGPIS<button id="close-chatbot" class="close-chatbot" aria-label="Cerrar chat">×</button></div>
+            <div id="chatbot-messages" class="chatbot-messages"></div>
+            <div class="chatbot-input">
+                <input id="chatbot-input" type="text" placeholder="Escribe tu mensaje">
+                <button id="send-message" aria-label="Enviar">➤</button>
+            </div>
+        </div>
+        <button id="chatbot-button" class="chatbot-button" aria-label="Abrir chat">💬</button>
+    </div>
+
+    <footer class="footer">
+        <p><strong>PIGPIS</strong></p>
+        <p>© <span id="year"></span></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
