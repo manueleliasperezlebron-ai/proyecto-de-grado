@@ -45,6 +45,7 @@ function render() {
   const s = read(K.session, null);
   $("authOut").classList.toggle("hidden", !!s);
   $("authIn").classList.toggle("hidden", !s);
+  $("btnHero").classList.toggle("hidden", !!s);
   $("bloqueo").classList.toggle("hidden", !!s);
   $("vacantes").classList.toggle("hidden", !s);
   $("btnNuevaVacante").classList.toggle("hidden", !s);
