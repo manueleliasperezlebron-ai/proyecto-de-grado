@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pasantías | PIGPIS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body data-page="pasantias">
+<main>
+    <section class="page-hero">
+        <div class="blob b2"></div><div class="blob b3"></div>
+        <div class="wrap"><h1>Oportunidades de pasantía</h1><p>Vacantes de Ingeniería en Sistemas publicadas por empresas.</p></div>
+    </section>
+
+    <section id="pasantias" class="section">
+        <div class="wrap">
+            <div class="toolbar">
+                <h2>Vacantes disponibles</h2>
+                <button class="btn btn-primary hidden" id="btnNuevaVacante">Publicar vacante</button>
+            </div>
+            <div id="bloqueo" class="locked">
+                <div class="lock">🔒</div>
+                <h3>Inicia sesión para ver las vacantes</h3>
+                <p>Las oportunidades están disponibles para usuarios registrados.</p>
+                <button class="btn btn-primary" id="btnLogin2">Iniciar sesión</button>
+            </div>
+            <div id="vacantes" class="grid hidden"></div>
+        </div>
+    </section>
+</main>
+<script src="script.js"></script>
+</body>
+
+</html>

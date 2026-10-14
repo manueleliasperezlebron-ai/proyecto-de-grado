@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensajes | PIGPIS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body data-page="mensajes">
+<main>
+    <section class="page-hero">
+        <div class="blob b2"></div><div class="blob b3"></div>
+        <div class="wrap"><h1>Mensajes y consultas</h1><p>Escribe tu pregunta y el asistente te responderá.</p></div>
+    </section>
+
+    <section id="mensajes" class="section">
+        <div class="wrap" style="max-width:560px;">
+            <form id="formMensaje">
+                <div class="form-group">
+                    <label for="mensaje">Tu mensaje</label>
+                    <textarea id="mensaje" rows="4" placeholder="Escribe tu pregunta aquí" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Enviar mensaje</button>
+            </form>
+            <div id="respuestaIA" aria-live="polite"></div>
+        </div>
+    </section>
+</main>
+<script src="script.js"></script>
+</body>
+
+</html>

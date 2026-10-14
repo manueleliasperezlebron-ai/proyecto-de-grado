@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluar CV | PIGPIS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body data-page="evaluacion">
+<main>
+    <section class="page-hero">
+        <div class="blob b1"></div><div class="blob b4"></div>
+        <div class="wrap"><h1>Evaluación de CV</h1><p>Recibe una puntuación y recomendaciones para mejorar tu currículum.</p></div>
+    </section>
+
+    <section id="evaluacion" class="section">
+        <div class="wrap">
+            <div id="cvBloqueo" class="locked">
+                <div class="lock">🔒</div>
+                <h3>Inicia sesión para evaluar tu CV</h3>
+                <p>Recibe una puntuación y recomendaciones para mejorar tu currículum.</p>
+                <button class="btn btn-primary" id="btnLogin3">Iniciar sesión</button>
+            </div>
+            <div id="cvPanel" class="hidden">
+                <p class="sub">Pega el texto de tu CV o carga un archivo .txt. El análisis se hace en tu navegador y no se envía a ningún servidor.</p>
+                <div class="cv-grid">
+                    <form id="formCV">
+                        <div class="form-group">
+                            <label for="cvArchivo">Cargar archivo (.txt o .md)</label>
+                            <input id="cvArchivo" type="file" accept=".txt,.md,text/plain">
+                        </div>
+                        <div class="form-group">
+                            <label for="cvTexto">Texto del CV</label>
+                            <textarea id="cvTexto" rows="12" placeholder="Pega aquí tu currículum" required></textarea>
+                        </div>
+                        <button class="btn btn-primary" style="width:100%;">Evaluar CV</button>
+                    </form>
+                    <div id="cvResultado" class="cv-result hidden" aria-live="polite"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<script src="script.js"></script>
+</body>
+
+</html>

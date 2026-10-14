@@ -3,6 +3,10 @@ const K = { users: "pigpis_users", session: "pigpis_session", jobs: "pigpis_vaca
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const $ = id => document.getElementById(id);
+const on = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); };
+const mostrar = (id, v) => { const e = $(id); if (e) e.classList.toggle("hidden", !v); };
+const PAGINA = document.body.dataset.page;
+const SIN_MOVIMIENTO = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const VACANTES_INICIALES = [
   { titulo: "Desarrollador Web Junior", empresa: "Grupo SID", ubicacion: "Santo Domingo", modalidad: "Híbrida", duracion: 4, requisitos: ["JavaScript", "HTML/CSS", "Git"] },
@@ -12,6 +16,116 @@ const VACANTES_INICIALES = [
   { titulo: "Auxiliar de Ciberseguridad", empresa: "Grupo Industrial Cibao", ubicacion: "Santiago", modalidad: "Híbrida", duracion: 3, requisitos: ["Seguridad informática", "Redes"] }
 ];
 if (!localStorage.getItem(K.jobs)) write(K.jobs, VACANTES_INICIALES);
+
+// ===== Elementos compartidos por todas las páginas =====
+const ENLACES = [
+  ["index.html", "inicio", "Inicio"],
+  ["mision.html", "mision", "Misión y Visión"],
+  ["pasantias.html", "pasantias", "Pasantías"],
+  ["evaluacion.html", "evaluacion", "Evaluar CV"],
+  ["mensajes.html", "mensajes", "Mensajes"]
+];
+
+document.body.insertAdjacentHTML("afterbegin", `
+<header class="navbar">
+  <a class="logo" href="index.html"><span class="logo-dot"></span>PIGPIS</a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">☰</button>
+  <div class="menu" id="menu">
+    <nav class="nav">
+      ${ENLACES.map(([href, p, txt]) => `<a href="${href}"${p === PAGINA ? ' class="active" aria-current="page"' : ""}>${txt}</a>`).join("")}
+    </nav>
+    <div class="auth">
+      <div id="authOut">
+        <button class="btn btn-ghost" id="btnLogin">Iniciar sesión</button>
+        <button class="btn btn-primary" id="btnRegistro">Registrarme</button>
+      </div>
+      <div id="authIn" class="hidden">
+        <span id="saludo"></span>
+        <button class="btn btn-ghost" id="btnLogout">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+</header>`);
+
+document.body.insertAdjacentHTML("beforeend", `
+<dialog id="dlgRegistro">
+  <div class="dialog-body">
+    <h2>Crear cuenta</h2>
+    <p class="sub">Completa tus datos para acceder a PIGPIS.</p>
+    <form id="formRegistro">
+      <div class="form-group"><label for="r-nombre">Nombre completo</label><input id="r-nombre" required></div>
+      <div class="form-group"><label for="r-correo">Correo electrónico</label><input id="r-correo" type="email" required></div>
+      <div class="form-group"><label for="r-usuario">Usuario</label><input id="r-usuario" required></div>
+      <div class="form-group"><label for="r-pass">Contraseña</label><input id="r-pass" type="password" minlength="6" required></div>
+      <div class="form-group"><label for="r-tel">Teléfono</label><input id="r-tel" type="tel" placeholder="+1 809 000 0000" required></div>
+      <p class="error" id="r-error"></p>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary">Crear cuenta</button></div>
+    </form>
+    <p class="switch">¿Ya tienes cuenta? <button type="button" data-to="login">Inicia sesión</button></p>
+  </div>
+</dialog>
+
+<dialog id="dlgLogin">
+  <div class="dialog-body">
+    <h2>Iniciar sesión</h2>
+    <p class="sub">Entra con tu usuario o correo.</p>
+    <form id="formLogin">
+      <div class="form-group"><label for="l-usuario">Usuario o correo</label><input id="l-usuario" required></div>
+      <div class="form-group"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" required></div>
+      <p class="error" id="l-error"></p>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary">Entrar</button></div>
+    </form>
+    <p class="switch">¿Aún no tienes cuenta? <button type="button" data-to="registro">Regístrate</button></p>
+  </div>
+</dialog>
+
+<dialog id="dlgVacante">
+  <div class="dialog-body">
+    <h2>Publicar vacante</h2>
+    <p class="sub">Describe la pasantía de Ingeniería en Sistemas.</p>
+    <form id="formVacante">
+      <div class="form-group"><label for="v-titulo">Puesto</label><input id="v-titulo" placeholder="Ej: Desarrollador Backend Junior" required></div>
+      <div class="form-group"><label for="v-empresa">Empresa</label><input id="v-empresa" required></div>
+      <div class="form-group"><label for="v-ubicacion">Ubicación</label><input id="v-ubicacion" placeholder="Ej: Santo Domingo Este" required></div>
+      <div class="form-group"><label for="v-modalidad">Modalidad</label>
+        <select id="v-modalidad"><option>Presencial</option><option>Híbrida</option><option>Remota</option></select></div>
+      <div class="form-group"><label for="v-duracion">Duración (meses)</label><input id="v-duracion" type="number" min="1" max="12" value="3" required></div>
+      <div class="form-group"><label for="v-req">Requisitos (separados por coma)</label><input id="v-req" placeholder="Java, SQL, Git" required></div>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary">Publicar</button></div>
+    </form>
+  </div>
+</dialog>
+
+<div class="chatbot-container">
+  <div id="chatbot-box" class="chatbot-box hidden">
+    <div class="chatbot-header">Asistente PIGPIS<button id="close-chatbot" class="close-chatbot" aria-label="Cerrar chat">×</button></div>
+    <div id="chatbot-messages" class="chatbot-messages"></div>
+    <div class="chatbot-input">
+      <input id="chatbot-input" type="text" placeholder="Escribe tu mensaje">
+      <button id="send-message" aria-label="Enviar">➤</button>
+    </div>
+  </div>
+  <button id="chatbot-button" class="chatbot-button" aria-label="Abrir chat">💬</button>
+</div>
+
+<footer class="footer">
+  <p><strong>PIGPIS</strong></p>
+  <p class="autores">Desarrollado por <strong class="autores">Manuel Elias Pérez Lebrón, Reynaldo Johan Mena Báez &amp; Anderson Basora Rincón</strong></p>
+  <p>©<span id="year"></span> PIGPIS. Todos los derechos reservados.</p>
+</footer>`);
+
+$("year").textContent = new Date().getFullYear();
+
+// ===== Transición entre páginas =====
+document.querySelectorAll('a[href$=".html"]').forEach(a => a.addEventListener("click", e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || a.target === "_blank") return;
+  const destino = a.getAttribute("href");
+  if (destino === location.pathname.split("/").pop()) return;
+  e.preventDefault();
+  document.body.classList.add("leaving");
+  setTimeout(() => { location.href = destino; }, SIN_MOVIMIENTO ? 0 : 220);
+}));
+window.addEventListener("pageshow", () => document.body.classList.remove("leaving"));
 
 // ===== Menú móvil =====
 const menu = $("menu"), toggle = $("menuToggle");
@@ -29,28 +143,61 @@ const dlg = { registro: $("dlgRegistro"), login: $("dlgLogin"), vacante: $("dlgV
 const abrir = n => { cerrarMenu(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); dlg[n].showModal(); };
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("[data-to]").forEach(b => b.addEventListener("click", () => abrir(b.dataset.to)));
-["btnLogin", "btnLogin2", "btnLogin3"].forEach(id => $(id).addEventListener("click", () => abrir("login")));
-["btnRegistro", "btnHero"].forEach(id => $(id).addEventListener("click", () => abrir("registro")));
-$("btnNuevaVacante").addEventListener("click", () => abrir("vacante"));
+["btnLogin", "btnLogin2", "btnLogin3"].forEach(id => on(id, "click", () => abrir("login")));
+["btnRegistro", "btnHero", "btnCta"].forEach(id => on(id, "click", () => abrir("registro")));
+on("btnNuevaVacante", "click", () => abrir("vacante"));
 
 function toast(msg) {
   const t = document.createElement("div");
   t.className = "toast"; t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2600);
+  setTimeout(() => t.remove(), 2700);
+}
+
+// ===== Animaciones =====
+function contar(elem, hasta, ms = 1200) {
+  if (SIN_MOVIMIENTO || hasta === 0) { elem.textContent = hasta; return; }
+  const ini = performance.now();
+  const paso = ahora => {
+    const p = Math.min(1, (ahora - ini) / ms);
+    elem.textContent = Math.round(hasta * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
+// Aparición al hacer scroll
+const io = "IntersectionObserver" in window && !SIN_MOVIMIENTO
+  ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) {
+    const t = en.target; t.classList.add("in"); io.unobserve(t);
+    // Al terminar la aparición se libera el elemento para que sus efectos hover funcionen sin retraso
+    setTimeout(() => t.classList.remove("reveal", "in"), 900 + (Number(t.style.getPropertyValue("--i")) || 0) * 120);
+  } }), { threshold: .15 })
+  : null;
+document.querySelectorAll(".reveal").forEach(e => io ? io.observe(e) : e.classList.add("in"));
+
+// Contadores del inicio
+const sv = $("statVacantes"); if (sv) sv.dataset.count = read(K.jobs, []).length;
+document.querySelectorAll("[data-count]").forEach(e => contar(e, Number(e.dataset.count)));
+
+// Palabra rotatoria del título
+const rot = $("rotador");
+if (rot && !SIN_MOVIMIENTO) {
+  const palabras = ["programación", "redes", "datos", "ciberseguridad", "calidad de software"];
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % palabras.length;
+    rot.classList.remove("swap"); void rot.offsetWidth;
+    rot.textContent = palabras[i]; rot.classList.add("swap");
+  }, 2400);
 }
 
 // ===== Sesión =====
 function render() {
   const s = read(K.session, null);
-  $("authOut").classList.toggle("hidden", !!s);
-  $("authIn").classList.toggle("hidden", !s);
-  $("btnHero").classList.toggle("hidden", !!s);
-  $("bloqueo").classList.toggle("hidden", !!s);
-  $("vacantes").classList.toggle("hidden", !s);
-  $("btnNuevaVacante").classList.toggle("hidden", !s);
-  $("cvBloqueo").classList.toggle("hidden", !!s);
-  $("cvPanel").classList.toggle("hidden", !s);
+  mostrar("authOut", !s); mostrar("authIn", !!s); mostrar("btnHero", !s); mostrar("btnCta", !s);
+  mostrar("bloqueo", !s); mostrar("vacantes", !!s); mostrar("btnNuevaVacante", !!s);
+  mostrar("cvBloqueo", !s); mostrar("cvPanel", !!s);
   if (s) { $("saludo").textContent = "Hola, " + s.nombre.split(" ")[0]; renderVacantes(); }
 }
 
@@ -74,11 +221,13 @@ $("formLogin").addEventListener("submit", e => {
   e.preventDefault();
   const id = $("l-usuario").value.trim().toLowerCase();
   const u = read(K.users, []).find(x => (x.usuario.toLowerCase() === id || x.correo === id) && x.password === $("l-pass").value);
-  if (!u) { $("l-error").textContent = "Usuario o contraseña incorrectos."; return; }
+  if (!u) { $("l-error").textContent = ""; void $("l-error").offsetWidth; $("l-error").textContent = "Usuario o contraseña incorrectos."; return; }
   write(K.session, { nombre: u.nombre, usuario: u.usuario });
   e.target.reset(); $("l-error").textContent = "";
-  dlg.login.close(); render();
-  location.hash = "#pasantias";
+  dlg.login.close();
+  // En las páginas con contenido protegido nos quedamos; en las demás vamos a Pasantías
+  if (PAGINA === "pasantias" || PAGINA === "evaluacion") { render(); toast("¡Bienvenido a PIGPIS!"); }
+  else location.href = "pasantias.html";
 });
 
 $("btnLogout").addEventListener("click", () => { localStorage.removeItem(K.session); render(); toast("Sesión cerrada."); });
@@ -86,12 +235,13 @@ $("btnLogout").addEventListener("click", () => { localStorage.removeItem(K.sessi
 // ===== Vacantes =====
 function renderVacantes() {
   const cont = $("vacantes");
+  if (!cont) return;
   cont.innerHTML = "";
   const jobs = read(K.jobs, []);
   if (!jobs.length) { cont.innerHTML = '<p class="empty">Aún no hay vacantes. Publica la primera.</p>'; return; }
-  jobs.forEach(j => {
+  jobs.forEach((j, idx) => {
     const card = document.createElement("article");
-    card.className = "card";
+    card.className = "card"; card.style.setProperty("--i", Math.min(idx, 8));
     const h = document.createElement("h3"); h.textContent = j.titulo;
     const emp = document.createElement("p"); emp.className = "empresa"; emp.textContent = j.empresa;
     const meta = document.createElement("p"); meta.className = "meta";
@@ -105,7 +255,7 @@ function renderVacantes() {
   });
 }
 
-$("formVacante").addEventListener("submit", e => {
+on("formVacante", "submit", e => {
   e.preventDefault();
   const jobs = read(K.jobs, []);
   jobs.unshift({
@@ -118,7 +268,8 @@ $("formVacante").addEventListener("submit", e => {
   });
   write(K.jobs, jobs);
   e.target.reset(); dlg.vacante.close();
-  renderVacantes(); toast("Vacante publicada.");
+  if (PAGINA === "pasantias") renderVacantes();
+  toast("Vacante publicada.");
 });
 
 // ===== Evaluación de CV (análisis por reglas, en el navegador) =====
@@ -168,12 +319,17 @@ function el(tag, txt, cls) { const e = document.createElement(tag); if (txt) e.t
 
 function mostrarCV(r) {
   const out = $("cvResultado"); out.innerHTML = "";
+  out.classList.remove("hidden");
+  out.style.animation = "none"; void out.offsetWidth; out.style.animation = "";
+  const barras = [];
   const nivel = r.total >= 80 ? "Muy buen CV" : r.total >= 60 ? "CV sólido, con aspectos por mejorar" : r.total >= 40 ? "CV básico, necesita desarrollo" : "CV incompleto";
-  const sc = el("div", "", "score"); sc.append(el("strong", r.total), el("span", "/ 100")); out.append(sc, el("p", nivel));
-  const bar = el("div", "", "bar"); const fill = document.createElement("i"); fill.style.width = r.total + "%"; bar.appendChild(fill); out.appendChild(bar);
+  const num = el("strong", "0");
+  const sc = el("div", "", "score"); sc.append(num, el("span", "/ 100")); out.append(sc, el("p", nivel));
+  const bar = el("div", "", "bar"); const fill = document.createElement("i"); bar.appendChild(fill); out.appendChild(bar);
+  barras.push([fill, r.total]);
   r.crit.forEach(([n, p, max]) => {
     const c = el("div", "", "crit"); const row = el("div", "", "row"); row.append(el("span", n), el("span", `${p}/${max}`));
-    const b = el("div", "", "bar"); const f = document.createElement("i"); f.style.width = (p / max * 100) + "%"; b.appendChild(f);
+    const b = el("div", "", "bar"); const f = document.createElement("i"); b.appendChild(f); barras.push([f, p / max * 100]);
     c.append(row, b); out.appendChild(c);
   });
   if (r.mejoras.length) { out.append(el("h4", "Qué mejorar"), li(r.mejoras)); }
@@ -183,30 +339,37 @@ function mostrarCV(r) {
   out.appendChild(el("h4", "Vacantes que coinciden con tu CV"));
   out.appendChild(jobs.length ? li(jobs.map(x => `${x.j.titulo} en ${x.j.empresa} (${x.n} requisito${x.n > 1 ? "s" : ""} en común)`)) : el("p", "Aún no hay coincidencias con las vacantes publicadas.", "empty"));
   out.appendChild(el("p", "Esta evaluación es una guía automática basada en reglas y no sustituye la revisión de un tutor o de recursos humanos.", "empty"));
-  out.classList.remove("hidden");
+  // Las barras y el número se animan después de pintar
+  setTimeout(() => { barras.forEach(([f, w]) => { f.style.width = w + "%"; }); contar(num, r.total, 1100); }, 80);
+  if (r.total >= 80) toast("🎉 ¡Excelente puntuación!");
 }
 
-$("cvArchivo").addEventListener("change", e => {
+on("cvArchivo", "change", e => {
   const f = e.target.files[0]; if (!f) return;
   const rd = new FileReader(); rd.onload = () => { $("cvTexto").value = rd.result; }; rd.readAsText(f);
 });
-$("formCV").addEventListener("submit", e => { e.preventDefault(); mostrarCV(evaluarCV($("cvTexto").value)); $("cvResultado").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+on("formCV", "submit", e => { e.preventDefault(); mostrarCV(evaluarCV($("cvTexto").value)); $("cvResultado").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
 
 // ===== Mensajes =====
-$("formMensaje").addEventListener("submit", e => {
+on("formMensaje", "submit", e => {
   e.preventDefault();
-  $("respuestaIA").textContent = generarRespuestaIA($("mensaje").value);
+  const pregunta = $("mensaje").value;
+  const cont = $("respuestaIA");
+  cont.innerHTML = '<div class="resp dots" aria-label="Escribiendo"><span></span><span></span><span></span></div>';
   e.target.reset();
+  setTimeout(() => {
+    cont.innerHTML = "";
+    const r = el("div", generarRespuestaIA(pregunta), "resp");
+    cont.appendChild(r);
+  }, SIN_MOVIMIENTO ? 0 : 900);
 });
-
-// ===== Footer =====
-$("year").textContent = new Date().getFullYear();
 
 // ===== Chatbot =====
 const box = $("chatbot-box"), msgs = $("chatbot-messages"), input = $("chatbot-input");
 $("chatbot-button").addEventListener("click", () => {
   box.classList.remove("hidden"); $("chatbot-button").classList.add("hidden");
   msgs.innerHTML = '<div class="message bot">¡Hola! Soy PIGPIS-IA. ¿En qué puedo ayudarte hoy?</div>';
+  input.focus();
 });
 $("close-chatbot").addEventListener("click", () => { box.classList.add("hidden"); $("chatbot-button").classList.remove("hidden"); });
 $("send-message").addEventListener("click", enviarChat);
@@ -227,11 +390,11 @@ function enviarChat() {
 function generarRespuestaIA(msg) {
   const m = msg.toLowerCase();
   if (m.includes("hola")) return "¡Hola! ¿Buscas información sobre pasantías o sobre cómo registrarte?";
-  if (m.includes("pasant") || m.includes("vacante")) return "Inicia sesión y verás las vacantes de Ingeniería en Sistemas en la sección Pasantías. También puedes publicar nuevas.";
+  if (m.includes("pasant") || m.includes("vacante")) return "Inicia sesión y verás las vacantes de Ingeniería en Sistemas en la página Pasantías. También puedes publicar nuevas.";
   if (m.includes("registro") || m.includes("cuenta")) return "Pulsa ‘Registrarme’, completa tus datos y luego inicia sesión.";
   if (m.includes("sesión") || m.includes("sesion") || m.includes("login")) return "Usa ‘Iniciar sesión’ con tu usuario o correo y tu contraseña.";
-  if (m.includes("publicar") || m.includes("empresa")) return "Con tu sesión iniciada, usa el botón ‘Publicar vacante’ en la sección Pasantías.";
-  if (m.includes("cv") || m.includes("curr")) return "En la sección Evaluar CV puedes pegar tu currículum y recibir una puntuación con recomendaciones.";
+  if (m.includes("publicar") || m.includes("empresa")) return "Con tu sesión iniciada, usa el botón ‘Publicar vacante’ en la página Pasantías.";
+  if (m.includes("cv") || m.includes("curr")) return "En la página Evaluar CV puedes pegar tu currículum y recibir una puntuación con recomendaciones.";
   if (m.includes("gracias")) return "¡Con gusto! Aquí estoy si necesitas algo más.";
   return "No tengo una respuesta exacta para eso. ¿Puedes darme más detalles?";
 }
