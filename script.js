@@ -1,5 +1,5 @@
 // ===== Almacenamiento (localStorage) =====
-const K = { users: "pigpis_users", session: "pigpis_session", jobs: "pigpis_vacantes" };
+const K = { users: "pigpis_users", session: "pigpis_session", jobs: "pigpis_vacantes", apps: "pigpis_aplicaciones" };
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const $ = id => document.getElementById(id);
@@ -232,6 +232,23 @@ $("formLogin").addEventListener("submit", e => {
 
 $("btnLogout").addEventListener("click", () => { localStorage.removeItem(K.session); render(); toast("Sesión cerrada."); });
 
+// ===== Aplicaciones a vacantes =====
+const claveVacante = j => `${j.titulo}|${j.empresa}`.toLowerCase();
+const usuarioActual = () => (read(K.session, null) || {}).usuario;
+const yaAplico = j => read(K.apps, []).some(a => a.usuario === usuarioActual() && a.clave === claveVacante(j));
+function aplicar(j) {
+  const usuario = usuarioActual();
+  if (!usuario) { toast("Inicia sesión para aplicar."); return false; }
+  if (yaAplico(j)) return false;
+  const apps = read(K.apps, []);
+  apps.push({ usuario, clave: claveVacante(j), titulo: j.titulo, empresa: j.empresa, fecha: new Date().toISOString() });
+  write(K.apps, apps);
+  return true;
+}
+function retirarAplicacion(j) {
+  write(K.apps, read(K.apps, []).filter(a => !(a.usuario === usuarioActual() && a.clave === claveVacante(j))));
+}
+
 // ===== Vacantes =====
 function renderVacantes() {
   const cont = $("vacantes");
@@ -248,8 +265,19 @@ function renderVacantes() {
     meta.textContent = `${j.ubicacion} · ${j.modalidad} · ${j.duracion} ${j.duracion == 1 ? "mes" : "meses"}`;
     const tags = document.createElement("div"); tags.className = "tags";
     j.requisitos.forEach(r => { const t = document.createElement("span"); t.className = "tag"; t.textContent = r; tags.appendChild(t); });
-    const btn = document.createElement("button"); btn.className = "btn btn-ghost"; btn.textContent = "Aplicar";
-    btn.addEventListener("click", () => toast(`Aplicaste a ${j.titulo} en ${j.empresa}.`));
+    const btn = document.createElement("button"); btn.type = "button";
+    const pintarBoton = () => {
+      const ya = yaAplico(j);
+      btn.className = "btn " + (ya ? "btn-applied" : "btn-ghost");
+      btn.textContent = ya ? "✓ Aplicado (clic para retirar)" : "Aplicar";
+      btn.setAttribute("aria-pressed", ya);
+    };
+    btn.addEventListener("click", () => {
+      if (yaAplico(j)) { retirarAplicacion(j); toast(`Retiraste tu aplicación a ${j.titulo}.`); }
+      else if (aplicar(j)) toast(`Aplicaste a ${j.titulo} en ${j.empresa}.`);
+      pintarBoton();
+    });
+    pintarBoton();
     card.append(h, emp, meta, tags, btn);
     cont.appendChild(card);
   });
