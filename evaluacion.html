@@ -27,16 +27,17 @@
                 <button class="btn btn-primary" id="btnLogin3">Iniciar sesión</button>
             </div>
             <div id="cvPanel" class="hidden">
-                <p class="sub">Pega el texto de tu CV o carga un archivo .txt. El análisis se hace en tu navegador y no se envía a ningún servidor.</p>
+                <p class="sub">Sube tu CV en PDF o Word (.docx), o pega el texto. El análisis se hace en tu navegador y tu CV no se envía a ningún servidor.</p>
                 <div class="cv-grid">
                     <form id="formCV">
                         <div class="form-group">
-                            <label for="cvArchivo">Cargar archivo (.txt o .md)</label>
-                            <input id="cvArchivo" type="file" accept=".txt,.md,text/plain">
+                            <label for="cvArchivo">Cargar CV (PDF o Word .docx)</label>
+                            <input id="cvArchivo" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                            <small id="cvEstado" aria-live="polite" style="display:block;margin-top:6px;color:var(--muted,#667);"></small>
                         </div>
                         <div class="form-group">
                             <label for="cvTexto">Texto del CV</label>
-                            <textarea id="cvTexto" rows="12" placeholder="Pega aquí tu currículum" required></textarea>
+                            <textarea id="cvTexto" rows="12" placeholder="Aquí aparecerá el texto de tu archivo, o pega tu currículum" required></textarea>
                         </div>
                         <button class="btn btn-primary" style="width:100%;">Evaluar CV</button>
                     </form>

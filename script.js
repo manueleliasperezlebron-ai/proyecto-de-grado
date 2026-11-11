@@ -372,9 +372,60 @@ function mostrarCV(r) {
   if (r.total >= 80) toast("🎉 ¡Excelente puntuación!");
 }
 
-on("cvArchivo", "change", e => {
-  const f = e.target.files[0]; if (!f) return;
-  const rd = new FileReader(); rd.onload = () => { $("cvTexto").value = rd.result; }; rd.readAsText(f);
+// ----- Lectura de archivos: PDF, Word (.docx) y texto -----
+const LIBS = {
+  pdf: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+  pdfWorker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+  mammoth: "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"
+};
+const cargados = {};
+function cargarScript(url) {
+  if (!cargados[url]) cargados[url] = new Promise((ok, fallo) => {
+    const s = document.createElement("script");
+    s.src = url; s.onload = ok;
+    s.onerror = () => { delete cargados[url]; fallo(new Error("No se pudo cargar la librería. Revisa tu conexión a internet.")); };
+    document.head.appendChild(s);
+  });
+  return cargados[url];
+}
+async function textoDePDF(buffer) {
+  await cargarScript(LIBS.pdf);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker;
+  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+  let out = "";
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const pag = await (await pdf.getPage(i)).getTextContent();
+    pag.items.forEach(it => { out += it.str + (it.hasEOL ? "\n" : " "); });
+    out += "\n";
+  }
+  return out;
+}
+async function textoDeWord(buffer) {
+  await cargarScript(LIBS.mammoth);
+  return (await mammoth.extractRawText({ arrayBuffer: buffer })).value;
+}
+async function leerArchivo(f) {
+  const nombre = f.name.toLowerCase();
+  if (nombre.endsWith(".pdf")) return textoDePDF(await f.arrayBuffer());
+  if (nombre.endsWith(".docx")) return textoDeWord(await f.arrayBuffer());
+  if (nombre.endsWith(".doc")) throw new Error("El formato .doc antiguo no es compatible. Guárdalo como .docx o PDF desde Word.");
+  if (/\.(txt|md)$/.test(nombre)) return f.text();
+  throw new Error("Formato no compatible. Usa un archivo PDF o Word (.docx).");
+}
+on("cvArchivo", "change", async e => {
+  const input = e.target, f = input.files[0]; if (!f) return;
+  const area = $("cvTexto"), estado = $("cvEstado");
+  if (estado) estado.textContent = "Leyendo " + f.name + "…";
+  try {
+    const texto = (await leerArchivo(f)).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    if (texto.length < 30) throw new Error("No se encontró texto en el archivo. Si es un PDF escaneado (imagen), no se puede leer; usa uno con texto seleccionable.");
+    area.value = texto;
+    if (estado) estado.textContent = "✅ " + f.name + " cargado. Puedes revisar el texto antes de evaluar.";
+  } catch (err) {
+    input.value = "";
+    if (estado) estado.textContent = "";
+    toast(err.message);
+  }
 });
 on("formCV", "submit", e => { e.preventDefault(); mostrarCV(evaluarCV($("cvTexto").value)); $("cvResultado").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
 
@@ -422,7 +473,7 @@ function generarRespuestaIA(msg) {
   if (m.includes("registro") || m.includes("cuenta")) return "Pulsa ‘Registrarme’, completa tus datos y luego inicia sesión.";
   if (m.includes("sesión") || m.includes("sesion") || m.includes("login")) return "Usa ‘Iniciar sesión’ con tu usuario o correo y tu contraseña.";
   if (m.includes("publicar") || m.includes("empresa")) return "Con tu sesión iniciada, usa el botón ‘Publicar vacante’ en la página Pasantías.";
-  if (m.includes("cv") || m.includes("curr")) return "En la página Evaluar CV puedes pegar tu currículum y recibir una puntuación con recomendaciones.";
+  if (m.includes("cv") || m.includes("curr")) return "En la página Evaluar CV puedes subir tu currículum en PDF o Word, o pegar el texto, y recibir una puntuación con recomendaciones.";
   if (m.includes("gracias")) return "¡Con gusto! Aquí estoy si necesitas algo más.";
   return "No tengo una respuesta exacta para eso. ¿Puedes darme más detalles?";
 }
