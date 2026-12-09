@@ -1,5 +1,5 @@
 // ===== Almacenamiento (localStorage) =====
-const K = { users: "pigpis_users", session: "pigpis_session", jobs: "pigpis_vacantes", apps: "pigpis_aplicaciones" };
+const K = { users: "plataforma_users", session: "plataforma_session", jobs: "plataforma_vacantes", apps: "plataforma_aplicaciones" };
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const $ = id => document.getElementById(id);
@@ -28,7 +28,7 @@ const ENLACES = [
 
 document.body.insertAdjacentHTML("afterbegin", `
 <header class="navbar">
-  <a class="logo" href="index.html"><span class="logo-dot"></span>PIGPIS</a>
+  <a class="logo" href="index.html"><span class="logo-dot"></span><span class="logo-text"><strong>Plataforma Integral</strong><small>Gestión de Pasantías</small></span></a>
   <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">☰</button>
   <div class="menu" id="menu">
     <nav class="nav">
@@ -51,7 +51,7 @@ document.body.insertAdjacentHTML("beforeend", `
 <dialog id="dlgRegistro">
   <div class="dialog-body">
     <h2>Crear cuenta</h2>
-    <p class="sub">Completa tus datos para acceder a PIGPIS.</p>
+    <p class="sub">Completa tus datos para acceder a la plataforma.</p>
     <form id="formRegistro">
       <div class="form-group"><label for="r-nombre">Nombre completo</label><input id="r-nombre" required></div>
       <div class="form-group"><label for="r-correo">Correo electrónico</label><input id="r-correo" type="email" required></div>
@@ -98,7 +98,7 @@ document.body.insertAdjacentHTML("beforeend", `
 
 <div class="chatbot-container">
   <div id="chatbot-box" class="chatbot-box hidden">
-    <div class="chatbot-header">Asistente PIGPIS<button id="close-chatbot" class="close-chatbot" aria-label="Cerrar chat">×</button></div>
+    <div class="chatbot-header">Asistente virtual<button id="close-chatbot" class="close-chatbot" aria-label="Cerrar chat">×</button></div>
     <div id="chatbot-messages" class="chatbot-messages"></div>
     <div class="chatbot-input">
       <input id="chatbot-input" type="text" placeholder="Escribe tu mensaje">
@@ -109,9 +109,9 @@ document.body.insertAdjacentHTML("beforeend", `
 </div>
 
 <footer class="footer">
-  <p><strong>PIGPIS</strong></p>
+  <p><strong>Plataforma Integral para la Gestión de Pasantías de Ingenieras en Sistemas</strong></p>
   <p class="autores">Desarrollado por <strong class="autores">Manuel Elias Pérez Lebrón, Reynaldo Johan Mena Báez &amp; Anderson Basora Rincón</strong></p>
-  <p>©<span id="year"></span> PIGPIS. Todos los derechos reservados.</p>
+  <p>©<span id="year"></span> Todos los derechos reservados.</p>
 </footer>`);
 
 $("year").textContent = new Date().getFullYear();
@@ -226,7 +226,7 @@ $("formLogin").addEventListener("submit", e => {
   e.target.reset(); $("l-error").textContent = "";
   dlg.login.close();
   // En las páginas con contenido protegido nos quedamos; en las demás vamos a Pasantías
-  if (PAGINA === "pasantias" || PAGINA === "evaluacion") { render(); toast("¡Bienvenido a PIGPIS!"); }
+  if (PAGINA === "pasantias" || PAGINA === "evaluacion") { render(); toast("¡Bienvenido a la plataforma!"); }
   else location.href = "pasantias.html";
 });
 
@@ -447,7 +447,7 @@ on("formMensaje", "submit", e => {
 const box = $("chatbot-box"), msgs = $("chatbot-messages"), input = $("chatbot-input");
 $("chatbot-button").addEventListener("click", () => {
   box.classList.remove("hidden"); $("chatbot-button").classList.add("hidden");
-  msgs.innerHTML = '<div class="message bot">¡Hola! Soy PIGPIS-IA. ¿En qué puedo ayudarte hoy?</div>';
+  msgs.innerHTML = '<div class="message bot">¡Hola! Soy el asistente virtual de la plataforma. ¿En qué puedo ayudarte hoy?</div>';
   input.focus();
 });
 $("close-chatbot").addEventListener("click", () => { box.classList.add("hidden"); $("chatbot-button").classList.remove("hidden"); });
